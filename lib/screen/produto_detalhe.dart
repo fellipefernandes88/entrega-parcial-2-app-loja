@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:aula2_1/model/produto.dart';
+import 'package:aula2_1/model/item_carrinho.dart';
+import 'package:aula2_1/screen/cadastro_produto.dart';
+import 'package:aula2_1/services/carrinho_database.dart';
 
 class ProdutoDetalhe extends StatelessWidget {
   final Produto produto;
@@ -20,6 +23,26 @@ class ProdutoDetalhe extends StatelessWidget {
     );
   }
 
+  // adiciona o produto ao carrinho no banco local (Sqflite)
+  Future<void> _comprar(BuildContext context) async {
+    final item = ItemCarrinho(
+      produtoId: produto.id,
+      nome: produto.nome,
+      preco: produto.preco,
+    );
+
+    await CarrinhoDatabase.instance.adicionarItem(item);
+
+    if (context.mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('${produto.nome} adicionado ao carrinho!'),
+          duration: Duration(seconds: 2),
+        ),
+      );
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -28,7 +51,17 @@ class ProdutoDetalhe extends StatelessWidget {
         backgroundColor: Colors.blue,
         foregroundColor: Colors.white,
         actions: [
-          IconButton(icon: Icon(Icons.edit), onPressed: () {}),
+          IconButton(
+            icon: Icon(Icons.edit),
+            onPressed: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (_) => CadastroProduto(produto: produto),
+                ),
+              );
+            },
+          ),
           IconButton(icon: Icon(Icons.delete), onPressed: () {}),
         ],
       ),
@@ -43,7 +76,9 @@ class ProdutoDetalhe extends StatelessWidget {
                   ? ClipRRect(
                       borderRadius: BorderRadius.circular(12),
                       child: Image.network(
-                        produto.imagem,
+                        produto.imagem.startsWith('http')
+                            ? produto.imagem
+                            : 'https://api.liliaborges.com.br${produto.imagem}',
                         height: 200,
                         width: double.infinity,
                         fit: BoxFit.cover,
@@ -97,6 +132,27 @@ class ProdutoDetalhe extends StatelessWidget {
                       ),
                     ),
                     Divider(),
+                    // Preço do produto
+                    Padding(
+                      padding: EdgeInsets.symmetric(vertical: 6),
+                      child: Row(
+                        children: [
+                          Icon(Icons.attach_money,
+                              size: 20, color: Colors.green),
+                          SizedBox(width: 12),
+                          Text('Preço: ',
+                              style: TextStyle(fontWeight: FontWeight.bold)),
+                          Text(
+                            'R\$ ${produto.preco.toStringAsFixed(2)}',
+                            style: TextStyle(
+                              fontSize: 18,
+                              fontWeight: FontWeight.bold,
+                              color: Colors.green,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
                     _buildInfo(
                       Icons.description,
                       'Descrição',
@@ -136,6 +192,23 @@ class ProdutoDetalhe extends StatelessWidget {
                       ],
                     ),
                   ],
+                ),
+              ),
+            ),
+            SizedBox(height: 16),
+            // Botão Comprar
+            SizedBox(
+              width: double.infinity,
+              child: FilledButton.icon(
+                onPressed: () => _comprar(context),
+                icon: Icon(Icons.add_shopping_cart),
+                label: Text('Comprar'),
+                style: FilledButton.styleFrom(
+                  backgroundColor: Colors.green,
+                  padding: EdgeInsets.symmetric(vertical: 16),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
                 ),
               ),
             ),

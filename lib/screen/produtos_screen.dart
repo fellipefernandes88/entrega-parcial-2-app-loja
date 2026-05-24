@@ -2,6 +2,7 @@ import 'package:aula2_1/screen/cadastro_produto.dart';
 import 'package:flutter/material.dart';
 import 'package:aula2_1/model/produto.dart';
 import 'package:aula2_1/services/produtos_services.dart';
+import 'package:aula2_1/services/precos_services.dart';
 import 'package:aula2_1/services/session_service.dart';
 import 'package:aula2_1/screen/produto_detalhe.dart';
 
@@ -15,14 +16,9 @@ class ProdutosScreen extends StatefulWidget {
 class _ProdutosScreenState extends State<ProdutosScreen> {
   //===========================================
   final _service = ProdutosServices();
+  final _precosService = PrecosServices();
   late Future<List<Produto>> _listaProdutos;
   final _pesquisa = TextEditingController();
-
-  // @override
-  // void initState() {
-  //   super.initState();
-  //   _listaProdutos = ListarProdutos();
-  // }
 
   @override
   void initState() {
@@ -36,9 +32,17 @@ class _ProdutosScreenState extends State<ProdutosScreen> {
     });
   }
 
+  // busca os produtos e preenche o preço de cada um a partir da API de preços
   Future<List<Produto>> ListarProdutos() async {
     String token = await SessionService().obterToken();
-    return await _service.listarProdutos(token);
+    final produtos = await _service.listarProdutos(token);
+    final precos = await _precosService.buscarPrecos(token);
+
+    for (final produto in produtos) {
+      produto.preco = precos[produto.id] ?? 0;
+    }
+
+    return produtos;
   }
 
   void _filtrarProdutos() {
@@ -105,7 +109,13 @@ class _ProdutosScreenState extends State<ProdutosScreen> {
                     leading: CircleAvatar(
                       child: Icon(Icons.shopping_cart),
                     ), //esquerda
-                    trailing: Icon(Icons.arrow_forward), //direita
+                    trailing: Text(
+                      'R\$ ${produtos[index].preco.toStringAsFixed(2)}',
+                      style: TextStyle(
+                        fontWeight: FontWeight.bold,
+                        color: Colors.green,
+                      ),
+                    ), //direita
                     onTap: () {
                       Navigator.push(
                         context,

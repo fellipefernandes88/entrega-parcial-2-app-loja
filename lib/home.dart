@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
-import 'produtos.dart';
 import 'package:aula2_1/screen/produtos_screen.dart';
+import 'package:aula2_1/screen/carrinho_screen.dart';
+import 'package:aula2_1/screen/perfil_screen.dart';
+import 'package:aula2_1/services/session_service.dart';
+import 'package:aula2_1/screen/auth_screen.dart';
 
 class Home extends StatelessWidget {
   const Home({super.key});
@@ -12,6 +15,28 @@ class Home extends StatelessWidget {
         title: const Text("MyShop"),
         backgroundColor: Colors.blue,
         foregroundColor: Colors.white,
+        actions: [
+          // botão do carrinho
+          IconButton(
+            icon: const Icon(Icons.shopping_cart),
+            onPressed: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(builder: (_) => const CarrinhoScreen()),
+              );
+            },
+          ),
+          // botão do perfil
+          IconButton(
+            icon: const Icon(Icons.person),
+            onPressed: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(builder: (_) => const PerfilScreen()),
+              );
+            },
+          ),
+        ],
       ),
       body: Center(
         child: Padding(
@@ -31,6 +56,7 @@ class Home extends StatelessWidget {
                 style: TextStyle(fontSize: 16, color: Colors.grey[600]),
               ),
               const SizedBox(height: 32),
+              // botão ver produtos
               SizedBox(
                 width: double.infinity,
                 child: FilledButton.icon(
@@ -44,6 +70,51 @@ class Home extends StatelessWidget {
                   label: Text("Ver Produtos"),
                   style: FilledButton.styleFrom(
                     backgroundColor: Colors.blue,
+                    padding: const EdgeInsets.symmetric(vertical: 16),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 12),
+              // botão ver carrinho
+              SizedBox(
+                width: double.infinity,
+                child: FilledButton.icon(
+                  onPressed: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                          builder: (_) => const CarrinhoScreen()),
+                    );
+                  },
+                  icon: Icon(Icons.shopping_cart),
+                  label: Text("Ver Carrinho"),
+                  style: FilledButton.styleFrom(
+                    backgroundColor: Colors.green,
+                    padding: const EdgeInsets.symmetric(vertical: 16),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 12),
+              // botão perfil
+              SizedBox(
+                width: double.infinity,
+                child: FilledButton.icon(
+                  onPressed: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(builder: (_) => const PerfilScreen()),
+                    );
+                  },
+                  icon: Icon(Icons.person),
+                  label: Text("Meu Perfil"),
+                  style: FilledButton.styleFrom(
+                    backgroundColor: Colors.deepPurple,
                     padding: const EdgeInsets.symmetric(vertical: 16),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(12),

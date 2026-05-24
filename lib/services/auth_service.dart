@@ -14,9 +14,10 @@ class AuthService {
     );
     if (response.statusCode >= 200 && response.statusCode < 300) {
       final Map<String, dynamic> dados = jsonDecode(response.body);
-      // aqui vamos salvar o token com shared_preferences
       final token = dados['access_token'];
-      SessionService().salvarToken(token);
+      // salva o token e o email do usuário
+      await SessionService().salvarToken(token);
+      await SessionService().salvarEmail(email);
       return token.toString();
     }
     return '';

@@ -8,6 +8,7 @@ class Produto {
   final String peso;
   final String codigoBarras;
   final int ativo;
+  double preco; // preço do produto (preenchido a partir da API de preços)
 
   Produto({
     required this.nome,
@@ -19,6 +20,7 @@ class Produto {
     this.descricao = '',
     this.ativo = 1,
     this.id = 0,
+    this.preco = 0,
   });
 
   factory Produto.fromJson(Map<String, dynamic> json) {

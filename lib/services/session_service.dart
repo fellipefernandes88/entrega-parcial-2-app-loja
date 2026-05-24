@@ -19,5 +19,18 @@ class SessionService {
   Future<void> limparToken() async {
     final prefs = await SharedPreferences.getInstance();
     prefs.remove('token');
+    prefs.remove('email');
+  }
+
+  // salva o email do usuário logado
+  Future<void> salvarEmail(String email) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString("email", email);
+  }
+
+  // obtém o email do usuário logado
+  Future<String> obterEmail() async {
+    final prefs = await SharedPreferences.getInstance();
+    return prefs.getString("email") ?? '';
   }
 }
